@@ -28,7 +28,7 @@ Run in command line
 $gradlew bootRun
 ```
 
-## Step 2 :: Create AccountController with RESTFul API
+## Step 2 :: Create AccountController with RESTful API
 ```
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,4 +47,115 @@ public class AccountController {
 Run in command line
 ```
 $gradlew bootRun
+```
+
+## Step 3 :: Create Account Repository
+
+Entity class = Account
+```
+import javax.persistence.Entity;
+import javax.persistence.Id;
+
+@Entity
+public class Account {
+    @Id
+    private Integer accountId;
+    private String accountName;
+    private Integer age;
+
+    public Integer getAccountId() {
+        return accountId;
+    }
+
+    public void setAccountId(Integer accountId) {
+        this.accountId = accountId;
+    }
+
+    public String getAccountName() {
+        return accountName;
+    }
+
+    public void setAccountName(String accountName) {
+        this.accountName = accountName;
+    }
+
+    public Integer getAge() {
+        return age;
+    }
+
+    public void setAge(Integer age) {
+        this.age = age;
+    }
+}
+```
+
+Create AccountRepository interface with CrudRepository
+```
+import org.springframework.data.repository.CrudRepository;
+
+public interface AccountRepository
+        extends CrudRepository<Account, Integer> {
+//    public void findByAccountNameAndAge(String name, int age);
+}
+```
+
+Use from Controller
+```
+@Autowired
+    private AccountRepository accountRepository;
+
+    @GetMapping("/v1/account/{id}")
+    public AccountResponse getById(@PathVariable int id) {
+        Optional<Account> account =  accountRepository.findById(id);
+        if(account.isPresent()) {
+            AccountResponse accountResponse = new AccountResponse();
+            accountResponse.setId(account.get().getAccountId());
+            accountResponse.setName(account.get().getAccountName());
+            accountResponse.setAge(account.get().getAge());
+            return accountResponse;
+        }
+        throw new RuntimeException("Account not found with id="+ id);
+    }
+```
+
+## Step 4 :: Error handling with RestControllerAdvice
+```
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class AccountControllerHandler {
+    @ExceptionHandler({RuntimeException.class})
+    public ResponseEntity<DemoException> accountNotFound(
+        RuntimeException exception
+    ) {
+        DemoException demoException = new DemoException();
+        demoException.setCode(12345);
+        demoException.setMessage(exception.getMessage());
+        return new ResponseEntity<DemoException>(demoException, HttpStatus.OK);
+    }
+}
+
+class DemoException {
+    private int code;
+    private String message;
+
+    public int getCode() {
+        return code;
+    }
+
+    public void setCode(int code) {
+        this.code = code;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+}
 ```
