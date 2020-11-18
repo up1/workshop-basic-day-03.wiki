@@ -23,6 +23,11 @@ public class DemoSpingApplication {
 }
 ```
 
+Run in command line
+```
+$gradlew bootRun
+```
+
 ## Step 2 :: Create AccountController with RESTFul API
 ```
 import org.springframework.web.bind.annotation.GetMapping;
@@ -39,4 +44,7 @@ public class AccountController {
 
 }
 ```
-
+Run in command line
+```
+$gradlew bootRun
+```
