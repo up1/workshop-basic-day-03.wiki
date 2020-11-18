@@ -1,4 +1,11 @@
-## Step 1 :: Edit file application.properties
+## Step 1 :: Add dependency of [Maria DB Client](https://mvnrepository.com/artifact/org.mariadb.jdbc/mariadb-java-client)
+File = build.gradle
+```
+...
+implementation 'org.mariadb.jdbc:mariadb-java-client:2.7.0'
+...
+```
+## Step 2 :: Edit file application.properties
 ```
 spring.datasource.url=jdbc:mariadb://${DB_HOST}:3306/demo
 spring.datasource.username=${DB_USER}
